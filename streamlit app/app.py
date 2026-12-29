@@ -596,10 +596,11 @@ if st.session_state.get("pipeline_started") and disease_input:
             "`structural_score` is the rule-based single-variant score; `alphamissense` is the AlphaMissense "
             "sensitivity of the residue."
         )
-        st.dataframe(variants_df, use_container_width=True)
+        variants_view = variants_df.drop(columns=["grantham", "in_domain"])
+        st.dataframe(variants_view, use_container_width=True)
         st.download_button(
             label="Download Single-Variant Scores (CSV)",
-            data=variants_df.to_csv(index=False).encode("utf-8"),
+            data=variants_view.to_csv(index=False).encode("utf-8"),
             file_name=f"{file_stub}_single_variants.csv",
             mime="text/csv"
         )
@@ -655,15 +656,16 @@ if st.session_state.get("pipeline_started") and disease_input:
             st.caption(
                 "Ranked by `ml_score`, the trained model's score (0 to 1). `ml_priority` compares it with "
                 "variant pairs from healthy people: higher = above 99% of them, medium = above 90%. "
-                "`ml_main_evidence` lists the features that raised the score most. `known_digenic_pair` marks "
-                "gene pairs with a published digenic combination in OLIDA; these were used to train the model, so "
-                "a high score for them is expected. `combined_score` is the rule-based score. Zygosity is "
+                "`known_digenic_pair` marks gene pairs with a published digenic combination in OLIDA; these were "
+                "used to train the model, so a high score for them is expected. Zygosity is "
                 "not known for ClinVar variants, so each variant is scored as heterozygous."
             )
-            st.dataframe(pairs_df.head(50), use_container_width=True)
+            pairs_view = pairs_df.drop(columns=["ml_main_evidence", "synergy_multiplier", "combined_score",
+                                                "mechanistic_explanation"])
+            st.dataframe(pairs_view.head(50), use_container_width=True)
             st.download_button(
                 label="Download Ranked Variant Pairs (CSV)",
-                data=pairs_df.to_csv(index=False).encode("utf-8"),
+                data=pairs_view.to_csv(index=False).encode("utf-8"),
                 file_name=f"{file_stub}_digenic_pairs.csv",
                 mime="text/csv"
             )
